@@ -334,7 +334,8 @@ export default function AgentsPage() {
     setBulkBusy(true);
     setBulkOpen(false);
     try {
-      const { error } = await supabase.from('agents').delete().in('id', [...selected]);
+      // Soft-delete via RPC — see migration 0158.
+      const { error } = await supabase.rpc('soft_delete_agents', { agent_ids: [...selected] });
       if (error) throw error;
       setSelected(new Set());
       await refreshAgents();

@@ -173,7 +173,8 @@ export default function AgentHeader({
     });
     if (!ok) return;
     setRemoving(true);
-    const { error } = await supabase.from('agents').delete().eq('id', agentId);
+    // Soft-delete — see dataHooks.ts deleteAgent + migration 0158 for why.
+    const { error } = await supabase.rpc('soft_delete_agents', { agent_ids: [agentId] });
     setRemoving(false);
     if (error) {
       notify.fail('Could not remove agent', error);

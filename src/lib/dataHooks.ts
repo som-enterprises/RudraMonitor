@@ -243,11 +243,11 @@ export function useAgents() {
 
   const deleteAgent = async (agentId: string) => {
     if (!organization) throw new Error('No organization loaded');
-    const { error } = await supabase
-      .from('agents')
-      .delete()
-      .eq('id', agentId)
-      .eq('org_id', organization.id);
+    // Soft-delete via RPC — a hard DELETE cascades 12 child tables (incl.
+    // activity_logs at ~1.3M rows) and times out at the REST layer. The RPC
+    // flips deleted_at + status in O(1) rows; the agents_select RLS policy
+    // hides the row from every list query so the licence seat is freed.
+    const { error } = await supabase.rpc('soft_delete_agents', { agent_ids: [agentId] });
     if (error) throw error;
     await refresh();
   };
