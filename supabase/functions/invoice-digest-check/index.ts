@@ -178,13 +178,13 @@ async function sendDigest(
              </tr></thead>
              <tbody>${rows}</tbody>
            </table>`}
-      <p style="margin-top:24px;font-size:11px;color:#888">Sent by Rudrans Auto-Invoice. Change schedule or recipients in Auto-Invoice Center → Daily digest.</p>
+      <p style="margin-top:24px;font-size:11px;color:#888">Sent by Wellness Extract Auto-Invoice. Change schedule or recipients in Auto-Invoice Center → Daily digest.</p>
     </div>`;
 
   const { sendGraphEmail } = await import("../_shared/graph-email.ts");
   const r = await sendGraphEmail({
     to: recipients,
-    subject: `[Rudrans] Daily invoice digest · ${invs.length} new`,
+    subject: `[Wellness Extract] Daily invoice digest · ${invs.length} new`,
     html,
     orgId: org.id,
   });

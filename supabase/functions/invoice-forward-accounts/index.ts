@@ -144,7 +144,7 @@ function renderEmail(p: {
   return `
     <div style="font-family:Inter,Arial,sans-serif;max-width:560px;color:#111">
       <h2 style="margin:0 0 8px">${escape(p.platform)} invoice ready</h2>
-      <p style="margin:0 0 16px;color:#555">Auto-fetched by Rudrans Credentials Vault.</p>
+      <p style="margin:0 0 16px;color:#555">Auto-fetched by Wellness Extract Credentials Vault.</p>
       <table style="border-collapse:collapse;width:100%;font-size:14px">
         <tr><td style="padding:6px 0;color:#555">Organisation</td><td>${escape(p.orgName)}</td></tr>
         <tr><td style="padding:6px 0;color:#555">Platform</td><td>${escape(p.platform)}</td></tr>
@@ -157,7 +157,7 @@ function renderEmail(p: {
       ${p.pdfLink ? `<p style="margin:20px 0"><a href="${escape(p.pdfLink)}" style="background:#111;color:#fff;padding:10px 16px;border-radius:6px;text-decoration:none">Download invoice PDF</a></p>` : `<p style="margin:20px 0;color:#a00">No PDF available — fetch via the platform admin if needed.</p>`}
       ${p.loginUrl ? `<p style="margin:8px 0;font-size:12px;color:#888">Platform: <a href="${escape(p.loginUrl)}">${escape(p.loginUrl)}</a></p>` : ""}
       <hr style="border:none;border-top:1px solid #eee;margin:24px 0"/>
-      <p style="font-size:12px;color:#888;margin:0">You're receiving this because your address is listed under <em>Accounts recipients</em> in Rudrans. Update the list in Settings → Notifications.</p>
+      <p style="font-size:12px;color:#888;margin:0">You're receiving this because your address is listed under <em>Accounts recipients</em> in Wellness Extract. Update the list in Settings → Notifications.</p>
     </div>
   `;
 }

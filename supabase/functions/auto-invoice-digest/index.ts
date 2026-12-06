@@ -186,7 +186,7 @@ async function sendSilentFailureEmail(
   const { sendGraphEmail } = await import("../_shared/graph-email.ts");
   await sendGraphEmail({
     to,
-    subject: `[Rudrans] ${items.length} credential${items.length === 1 ? "" : "s"} missed their invoice`,
+    subject: `[Wellness Extract] ${items.length} credential${items.length === 1 ? "" : "s"} missed their invoice`,
     html,
     orgId,
   });
@@ -226,7 +226,7 @@ async function sendDigestEmail(
   const { sendGraphEmail } = await import("../_shared/graph-email.ts");
   await sendGraphEmail({
     to: recipients,
-    subject: `[Rudrans] Auto-invoice digest · ${totalSuccess} fetched this week`,
+    subject: `[Wellness Extract] Auto-invoice digest · ${totalSuccess} fetched this week`,
     html,
     orgId,
   });
