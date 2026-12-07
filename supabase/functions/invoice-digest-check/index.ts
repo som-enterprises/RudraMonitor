@@ -21,12 +21,18 @@ const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 interface DigestOrg {
   id: string;
   name: string | null;
+  state: string | null;
+  subscription_status: string | null;
   invoice_digest_enabled: boolean;
+  invoice_digest_send_when_empty: boolean;
   invoice_digest_time: string;                // "HH:MM:SS"
   invoice_digest_timezone: string;
   invoice_digest_recipient_emails: string[];
   invoice_digest_last_sent_at: string | null;
 }
+
+const INACTIVE_STATES = new Set(["suspended", "archived"]);
+const INACTIVE_SUB_STATUS = new Set(["canceled", "cancelled", "expired", "suspended"]);
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
@@ -43,7 +49,7 @@ Deno.serve(async (req) => {
 
   const { data: orgs } = await admin
     .from("organizations")
-    .select("id, name, invoice_digest_enabled, invoice_digest_time, invoice_digest_timezone, invoice_digest_recipient_emails, invoice_digest_last_sent_at")
+    .select("id, name, state, subscription_status, invoice_digest_enabled, invoice_digest_send_when_empty, invoice_digest_time, invoice_digest_timezone, invoice_digest_recipient_emails, invoice_digest_last_sent_at")
     .eq("invoice_digest_enabled", true);
 
   if (!orgs?.length) return json({ ok: true, checked: 0, sent: 0 }, 200);
@@ -53,6 +59,14 @@ Deno.serve(async (req) => {
   const errors: Array<{ org: string; error: string }> = [];
 
   for (const org of orgs as DigestOrg[]) {
+    // (C) Skip inactive / archived / cancelled orgs regardless of flag.
+    const st = (org.state ?? "").toLowerCase().trim();
+    const ss = (org.subscription_status ?? "").toLowerCase().trim();
+    if (INACTIVE_STATES.has(st) || INACTIVE_SUB_STATUS.has(ss)) {
+      skipped.push({ org: org.id, reason: `inactive org (state=${st || "-"}, sub=${ss || "-"})` });
+      continue;
+    }
+
     const tz = org.invoice_digest_timezone || "Asia/Kolkata";
     const target = org.invoice_digest_time || "09:00:00";
 
@@ -102,6 +116,17 @@ Deno.serve(async (req) => {
       .eq("org_id", org.id)
       .gt("created_at", since)
       .order("created_at", { ascending: false });
+
+    // (B) Don't spam a "0 new" mail unless the org explicitly opted into the
+    // empty-state heartbeat. Still mark last_sent_at so we don't re-check
+    // every 15 min for the same day.
+    if ((invs ?? []).length === 0 && !org.invoice_digest_send_when_empty) {
+      await admin.from("organizations")
+        .update({ invoice_digest_last_sent_at: new Date().toISOString() })
+        .eq("id", org.id);
+      skipped.push({ org: org.id, reason: "no invoices in last 24h" });
+      continue;
+    }
 
     try {
       await sendDigest(admin, org, recipients, invs ?? []);
